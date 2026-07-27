@@ -10,6 +10,10 @@ synchronize      = "1m"
 # how often request per multicast
 collect_interval = "1m"
 
+# listen on tcp addresses to receive respondd packages from other yanic
+# instances (e.g. by the database type "respondd" with a tcp type)
+#tcp_listen = ["[::]:11001"]
+
 # If you have custom respondd fields, you can ask Yanic to also collect these.
 # NOTE: This does not automatically include these fields in the output.
 #       The meshviewer-ffrgb output module will include them under "custom_fields",
@@ -279,6 +283,8 @@ prefix   = "freifunk"
 [[database.connection.respondd]]
 enable   = false
 # type of network to create a connection
+# stream types like "tcp" send length-prefixed frames, which the "tcp_listen"
+# option of [respondd] on the receiving yanic instance understands
 type     = "udp6"
 # destination address to connect/send respondd package
 address  = "stats.bremen.freifunk.net:11001"

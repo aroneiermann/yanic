@@ -1,6 +1,7 @@
 package respond
 
 import (
+	"net"
 	"os"
 	"testing"
 	"time"
@@ -28,6 +29,48 @@ func TestCollector(t *testing.T) {
 	collector.Start(time.Millisecond)
 	time.Sleep(time.Millisecond * 10)
 	collector.Close()
+}
+
+func TestCollectorTCP(t *testing.T) {
+	assert := assert.New(t)
+
+	nodes := runtime.NewNodes(&runtime.NodesConfig{})
+	config := &Config{
+		TCPListen: []string{"127.0.0.1:0"},
+	}
+
+	collector := NewCollector(nil, nodes, config)
+	defer collector.Close()
+
+	// read testdata
+	compressed, err := os.ReadFile("testdata/nodeinfo.flated")
+	assert.NoError(err)
+
+	// send a framed respondd package like another yanic instance
+	conn, err := net.Dial("tcp", collector.tcpListeners[0].Addr().String())
+	assert.NoError(err)
+	assert.NoError(WriteFrame(conn, compressed))
+	assert.NoError(conn.Close())
+
+	// wait until the package is received and parsed
+	deadline := time.After(time.Second * 5)
+	for {
+		nodes.RLock()
+		node := nodes.List["f81a67a5e9c1"]
+		nodes.RUnlock()
+		if node != nil {
+			assert.NotNil(node.Nodeinfo)
+			assert.Equal("f81a67a5e9c1", node.Nodeinfo.NodeID)
+			break
+		}
+		select {
+		case <-deadline:
+			assert.Fail("no node received over tcp")
+			return
+		default:
+			time.Sleep(time.Millisecond * 10)
+		}
+	}
 }
 
 func TestParse(t *testing.T) {

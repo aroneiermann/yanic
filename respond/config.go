@@ -6,6 +6,7 @@ type Config struct {
 	Enable          bool                  `toml:"enable"`
 	Synchronize     duration.Duration     `toml:"synchronize"`
 	Interfaces      []InterfaceConfig     `toml:"interfaces"`
+	TCPListen       []string              `toml:"tcp_listen"`
 	Sites           map[string]SiteConfig `toml:"sites"`
 	CollectInterval duration.Duration     `toml:"collect_interval"`
 	CustomFields    []CustomFieldConfig   `toml:"custom_field"`

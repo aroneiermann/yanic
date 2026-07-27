@@ -17,6 +17,10 @@ synchronize    = "1m" # (2)
 # how often request per multicast
 collect_interval = "1m" # (3)
 
+# listen on tcp addresses to receive respondd packages
+# from other yanic instances
+#tcp_listen = ["[::]:11001"] # (13)
+
 # If you have custom respondd fields, you can ask Yanic to also collect these.
 #[[respondd.custom_field]] (4)
 #name = zip
@@ -99,6 +103,13 @@ ip_address        = "fd2f:5119:f2d::5" # (9)
 
 12. Define a port to listen and send the respondd packages.
     If not set or set to 0 the kernel will use a random free port at its own.
+
+13. List of tcp addresses to listen on for respondd packages from other
+    yanic instances (yanic-to-yanic communication).
+    The sending yanic instance needs a `[[database.connection.respondd]]`
+    with a tcp `type`. On tcp connections every respondd package is
+    length-prefixed (framed), so this listener only understands yanic
+    senders, not plain respondd nodes.
 
 ## [webserver]
 Yanic has a little build-in webserver, which statically serves a directory.
@@ -498,6 +509,12 @@ address  = "stats.bremen.freifunk.net:11001" # (2)
 1.  Type of network to create a connection.
 
     Known networks are "tcp", "tcp4" (IPv4-only), "tcp6" (IPv6-only), "udp", "udp4" (IPv4-only), "udp6" (IPv6-only), "ip", "ip4" (IPv4-only), "ip6" (IPv6-only), "unix", "unixgram" and "unixpacket".
+
+    On stream networks ("tcp", "tcp4", "tcp6" and "unix") every respondd
+    package is sent as a length-prefixed frame and the connection is dialed
+    again if it breaks. Use the `tcp_listen` option of `[respondd]` on the
+    receiving yanic instance for this - a plain respondd/hopglass receiver
+    only understands the datagram types like "udp6".
 
 2.  Destination address to connect/send respondd package.
 
